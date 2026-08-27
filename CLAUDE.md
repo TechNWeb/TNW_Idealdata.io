@@ -45,6 +45,67 @@ connector: it exposes authenticated REST endpoints the connector calls, and host
 - `FEATURES.md` is a stale snapshot of v1.3 and documents none of the pixel work —
   the pixel's live documentation is `README.md`.
 
+## Optional Adobe Commerce B2B — what is compile-safe and what is not
+
+The B2B extension (`Magento_Company` et al.) is a **separate paid Adobe product** that most
+merchants installing this module do not have. Reading company data therefore has to be
+written so that a store WITHOUT it compiles and runs unchanged.
+
+⚠️ **`setup:di:compile` will NOT catch the dangerous mistake.** That is the load-bearing
+fact, and it is the opposite of what a careful reader assumes. Measured on PHP 8.4 and read
+out of the 2.4-develop compiler source:
+
+| how the optional class is referenced | `setup:di:compile` (B2B absent) | runtime (B2B absent) |
+|---|---|---|
+| `\Magento\Company\…::class` (inline **or** via `use`) | passes | **safe** — resolved at parse time to a plain string, no autoload |
+| `class_exists()` / `interface_exists()` | passes | **safe** — `false` (one wasted autoload attempt) |
+| `$obj instanceof \Magento\Company\…` | passes | **safe** — `false`, no autoload |
+| `catch (\Magento\Company\…Exception $e)` that does not match | passes | **safe** — falls through, no autoload |
+| `method_exists($obj, 'getCompanyAttributes')` | passes | **safe** — `false` |
+| **constructor / property / return TYPE HINT** | **passes — silently** | 🚨 **FATAL** `Error: Class … not found` |
+| `di.xml` `<preference>` / `<argument>` naming it | **FAILS** (`Preference declared for … but the latter does not exist`) | n/a |
+| `…Factory` / `…\Proxy` hint on it | **FAILS** (`Invalid factory for nonexistent class`) | n/a |
+| `extension_attributes.xml` typed to a B2B interface | **FAILS** (missing extension interface) | n/a |
+| `implements` / `extends` it | fails at class load | fatal on load |
+| any class constant that is not `::class` | passes | fatal when the line executes |
+
+Why the type hint slips through: the compiler's area-config step iterates only classes it
+found on disk (`Di\Compiler\Config\Reader::getConfigForScope`), and `Di\Code\Reader\Type::
+isConcrete()` **swallows the `ReflectionException`** for a type it cannot load. So our
+constructor argument is written into the compiled DI config as an unresolved
+`_i_ => 'Magento\Company\…'`, and `ObjectManager\Factory\Compiled::create()` reaches
+`new $type()` on it the first time the owning class is instantiated. On a plugin attached to
+`CustomerRepositoryInterface` that is **every request that touches a customer** — a green
+build that takes the merchant's store down. XML and generated-entity mistakes are the *safe*
+kind: they fail loudly at compile with a message naming the class.
+
+**So the rule is a code-style rule, not something the toolchain enforces for you:** a B2B
+FQCN may appear only as a `::class` constant or inside a quoted string — never in a type
+position, never in any XML. `Plugin/CustomerRepositoryPlugin.php` is the working precedent
+(`ModuleManager::isEnabled('Magento_Company')` gate + `ObjectManagerInterface->get(…::class)`),
+and it has shipped on non-B2B stores since 1.x.
+
+⚠️ **Never ask B2B for a fact B2B already puts on the payload.** `Magento_Company` declares
+its own `company_attributes` extension attribute on `CustomerInterface`, so
+`/V1/customers/search` already returns `extension_attributes.company_attributes.company_id`
+on a B2B store and nothing at all on a non-B2B one — which is exactly what the connector
+reads to set `isB2B` and resolve the company link. Extending this module is worth it only
+for what the REST API genuinely cannot answer: `GET /V1/company` returns **no `created_at`
+and no `updated_at`** (Adobe's published `CompanyInterface` reference — `rejected_at` is the
+only timestamp), so companies cannot be synced incrementally through it; and it names only
+`super_user_id`, so a company payload cannot state its own membership.
+
+⚠️ **`extension_attributes.customer_type`, written by `CustomerRepositoryPlugin`, has no
+consumer left.** It predates the unified-companies work, which replaced it with `isB2B`
+derived from `company_attributes.company_id`; a repo-wide search of
+`idealdata3-adobecommerce` finds **zero** references to `customer_type`, and the only
+mention anywhere is the stale `FEATURES.md`. It is not free: the plugin calls
+`CompanyManagementInterface::getByCustomerId()` per customer and
+`AddressRepositoryInterface::getById()` per customer that has a default billing address, so
+a 100-customer page of the connector's incremental sync pays up to ~200 extra queries to
+compute a field nobody reads. Retiring it is a breaking change for any merchant reading the
+attribute directly, so it needs a decision rather than a delete — but do not build on it.
+
 ## Storefront pixel
 
 Reports logged-in-customer presence + activity to IdealData. Two on-store pieces:
