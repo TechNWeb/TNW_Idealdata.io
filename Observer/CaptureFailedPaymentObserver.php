@@ -16,13 +16,43 @@ use Psr\Log\LoggerInterface;
 
 class CaptureFailedPaymentObserver implements ObserverInterface
 {
+    /**
+     * @var ResourceConnection
+     */
+    private $resourceConnection;
+
+    /**
+     * @var TransactionRepositoryInterface
+     */
+    private $transactionRepository;
+
+    /**
+     * @var RemoteAddress
+     */
+    private $remoteAddress;
+
+    /**
+     * @var HttpHeader
+     */
+    private $httpHeader;
+
+    /**
+     * @var LoggerInterface
+     */
+    private $logger;
+
     public function __construct(
-        private readonly ResourceConnection $resourceConnection,
-        private readonly TransactionRepositoryInterface $transactionRepository,
-        private readonly RemoteAddress $remoteAddress,
-        private readonly HttpHeader $httpHeader,
-        private readonly LoggerInterface $logger
+        ResourceConnection $resourceConnection,
+        TransactionRepositoryInterface $transactionRepository,
+        RemoteAddress $remoteAddress,
+        HttpHeader $httpHeader,
+        LoggerInterface $logger
     ) {
+        $this->resourceConnection = $resourceConnection;
+        $this->transactionRepository = $transactionRepository;
+        $this->remoteAddress = $remoteAddress;
+        $this->httpHeader = $httpHeader;
+        $this->logger = $logger;
     }
 
     public function execute(Observer $observer): void
@@ -143,13 +173,13 @@ class CaptureFailedPaymentObserver implements ObserverInterface
         $gatewayStatus = $payment->getAdditionalInformation('transaction_status');
         if ($gatewayStatus !== null) {
             $normalized = strtolower((string) $gatewayStatus);
-            if (str_contains($normalized, 'decline')) {
+            if (strpos($normalized, 'decline') !== false) {
                 return 'declined';
             }
-            if (str_contains($normalized, 'error')) {
+            if (strpos($normalized, 'error') !== false) {
                 return 'error';
             }
-            if (str_contains($normalized, 'fail')) {
+            if (strpos($normalized, 'fail') !== false) {
                 return 'failed';
             }
         }

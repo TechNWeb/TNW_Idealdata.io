@@ -36,10 +36,22 @@ use TNW\Idealdata\Model\Pixel\Config;
  */
 class PixelPolicyCollector implements PolicyCollectorInterface
 {
+    /**
+     * @var Config
+     */
+    private $pixelConfig;
+
+    /**
+     * @var State
+     */
+    private $appState;
+
     public function __construct(
-        private readonly Config $pixelConfig,
-        private readonly State $appState
+        Config $pixelConfig,
+        State $appState
     ) {
+        $this->pixelConfig = $pixelConfig;
+        $this->appState = $appState;
     }
 
     /**

@@ -3,10 +3,14 @@ Magento API module, extends native Adobecommerce(Magento) API and provides addit
 
 To install/upgrade this module run the following commands in your Adobecommerce folder:
 ```
-composer require tnw/module-idealdata=1.16 --no-update
+composer require tnw/module-idealdata=1.16.1 --no-update
 composer upgrade tnw/module-idealdata
 ./bin/magento setup:upgrade; ./bin/magento setup:di:compile
 ```
+
+**Compatibility (1.16.1):** Adobe Commerce / Magento Open Source **2.4.3 and newer** (framework `^103.0.3`),
+PHP **7.3 or newer**. This is a compatibility release of the 1.16 line for stores still on 2.4.3; stores on
+2.4.6+ should use the latest release.
 
 ## Storefront Pixel (customer presence + cart activity)
 

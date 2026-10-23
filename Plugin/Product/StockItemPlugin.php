@@ -26,15 +26,45 @@ class StockItemPlugin
     private const CONFIG_ENABLE_QTY_INC = 'cataloginventory/item_options/enable_qty_increments';
 
     /** @var array|null Cached config values (read once per request) */
-    private ?array $configDefaults = null;
+    private $configDefaults = null;
+
+    /**
+     * @var ProductExtensionFactory
+     */
+    private $extensionFactory;
+
+    /**
+     * @var ResourceConnection
+     */
+    private $resourceConnection;
+
+    /**
+     * @var ObjectManagerInterface
+     */
+    private $objectManager;
+
+    /**
+     * @var ScopeConfigInterface
+     */
+    private $scopeConfig;
+
+    /**
+     * @var LoggerInterface
+     */
+    private $logger;
 
     public function __construct(
-        private readonly ProductExtensionFactory $extensionFactory,
-        private readonly ResourceConnection $resourceConnection,
-        private readonly ObjectManagerInterface $objectManager,
-        private readonly ScopeConfigInterface $scopeConfig,
-        private readonly LoggerInterface $logger
+        ProductExtensionFactory $extensionFactory,
+        ResourceConnection $resourceConnection,
+        ObjectManagerInterface $objectManager,
+        ScopeConfigInterface $scopeConfig,
+        LoggerInterface $logger
     ) {
+        $this->extensionFactory = $extensionFactory;
+        $this->resourceConnection = $resourceConnection;
+        $this->objectManager = $objectManager;
+        $this->scopeConfig = $scopeConfig;
+        $this->logger = $logger;
     }
 
     /**

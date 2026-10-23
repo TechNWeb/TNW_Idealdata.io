@@ -6,11 +6,30 @@ use TNW\Idealdata\Api\Data\OrderStatusInterface;
 
 class OrderStatus implements OrderStatusInterface
 {
+    /**
+     * @var string
+     */
+    private $status;
+
+    /**
+     * @var string
+     */
+    private $label;
+
+    /**
+     * @var string
+     */
+    private $state;
+
     public function __construct(
-        private readonly string $status,
-        private readonly string $label,
-        private readonly string $state
-    ) {}
+        string $status,
+        string $label,
+        string $state
+    ) {
+        $this->status = $status;
+        $this->label = $label;
+        $this->state = $state;
+    }
 
     public function getStatus(): string
     {

@@ -14,7 +14,7 @@ is largely read-only from the public-API standpoint and focuses on:
 
 Target Magento Framework version: `>=103.0.6` (Magento 2.4.x).
 Dependencies: `Magento_Catalog`, `Magento_CatalogInventory`, `Magento_InventoryApi`,
-`Magento_Customer`, `Magento_Quote`, `Magento_Sales`, `Magento_Payment`, `TNW_Marketing`.
+`Magento_Customer`, `Magento_Quote`, `Magento_Sales`, `Magento_Payment`.
 
 ---
 

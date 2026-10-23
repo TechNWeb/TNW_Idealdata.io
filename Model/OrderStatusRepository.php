@@ -8,8 +8,10 @@ use TNW\Idealdata\Model\OrderStatus;
 
 class OrderStatusRepository implements OrderStatusRepositoryInterface
 {
-    private StatusCollectionFactory $statusCollectionFactory;
-    private \Magento\Sales\Model\Order\Config $orderConfig;
+    /** @var StatusCollectionFactory */
+    private $statusCollectionFactory;
+    /** @var \Magento\Sales\Model\Order\Config */
+    private $orderConfig;
 
     public function __construct(
         StatusCollectionFactory $statusCollectionFactory,

@@ -12,10 +12,22 @@ use Psr\Log\LoggerInterface;
 
 class AddCartAttributesPlugin
 {
+    /**
+     * @var CartExtensionFactory
+     */
+    private $extensionFactory;
+
+    /**
+     * @var LoggerInterface
+     */
+    private $logger;
+
     public function __construct(
-        private readonly CartExtensionFactory $extensionFactory,
-        private readonly LoggerInterface $logger
+        CartExtensionFactory $extensionFactory,
+        LoggerInterface $logger
     ) {
+        $this->extensionFactory = $extensionFactory;
+        $this->logger = $logger;
     }
 
     /**

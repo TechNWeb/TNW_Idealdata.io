@@ -14,12 +14,36 @@ use Psr\Log\LoggerInterface;
 
 class AddCartItemAttributesPlugin
 {
+    /**
+     * @var CartItemExtensionFactory
+     */
+    private $itemExtensionFactory;
+
+    /**
+     * @var QuoteItemCollectionFactory
+     */
+    private $itemCollectionFactory;
+
+    /**
+     * @var LoggerInterface
+     */
+    private $logger;
+
+    /**
+     * @var State
+     */
+    private $appState;
+
     public function __construct(
-        private readonly CartItemExtensionFactory $itemExtensionFactory,
-        private readonly QuoteItemCollectionFactory $itemCollectionFactory,
-        private readonly LoggerInterface $logger,
-        private readonly State $appState
+        CartItemExtensionFactory $itemExtensionFactory,
+        QuoteItemCollectionFactory $itemCollectionFactory,
+        LoggerInterface $logger,
+        State $appState
     ) {
+        $this->itemExtensionFactory = $itemExtensionFactory;
+        $this->itemCollectionFactory = $itemCollectionFactory;
+        $this->logger = $logger;
+        $this->appState = $appState;
     }
 
     /**

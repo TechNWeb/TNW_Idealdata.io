@@ -26,14 +26,17 @@ use TNW\Idealdata\CustomerData\Identity;
  */
 class CartTrackingInjectionTest extends TestCase
 {
-    private string $template;
+    /** @var string */
+    private $template;
 
     /**
      * The same template with comments removed. The file's own documentation
      * discusses hand-written `<script>` tags and the renderer, so structural
      * assertions have to look at code only.
+     *
+     * @var string
      */
-    private string $code;
+    private $code;
 
     protected function setUp(): void
     {

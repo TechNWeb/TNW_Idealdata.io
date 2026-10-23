@@ -12,7 +12,7 @@ class FailedTransactionSearchResults extends SearchResults implements FailedTran
     /**
      * @var array
      */
-    private array $pageInfo = [];
+    private $pageInfo = [];
 
     /**
      * @return array

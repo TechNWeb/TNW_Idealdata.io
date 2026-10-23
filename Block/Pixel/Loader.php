@@ -33,12 +33,18 @@ class Loader extends Template
     /** Canonical platform code (systems.code) the pixel loader boots with. */
     const PLATFORM = Config::PLATFORM;
 
+    /**
+     * @var Config
+     */
+    private $pixelConfig;
+
     public function __construct(
         Template\Context $context,
-        private readonly Config $pixelConfig,
+        Config $pixelConfig,
         array $data = []
     ) {
         parent::__construct($context, $data);
+        $this->pixelConfig = $pixelConfig;
     }
 
     /**

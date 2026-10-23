@@ -26,19 +26,54 @@ use Psr\Log\LoggerInterface;
  */
 class AddressUpdatedAtFilterPlugin
 {
-    private ?string $updatedAtValue = null;
-    private ?string $updatedAtCondition = null;
-    private int $pageSize = 0;
-    private int $currentPage = 0;
-    private bool $isInternalCall = false;
+    /** @var string|null */
+    private $updatedAtValue = null;
+    /** @var string|null */
+    private $updatedAtCondition = null;
+    /** @var int */
+    private $pageSize = 0;
+    /** @var int */
+    private $currentPage = 0;
+    /** @var bool */
+    private $isInternalCall = false;
+
+    /**
+     * @var ResourceConnection
+     */
+    private $resourceConnection;
+
+    /**
+     * @var SearchCriteriaBuilder
+     */
+    private $searchCriteriaBuilder;
+
+    /**
+     * @var FilterBuilder
+     */
+    private $filterBuilder;
+
+    /**
+     * @var FilterGroupBuilder
+     */
+    private $filterGroupBuilder;
+
+    /**
+     * @var LoggerInterface
+     */
+    private $logger;
 
     public function __construct(
-        private readonly ResourceConnection $resourceConnection,
-        private readonly SearchCriteriaBuilder $searchCriteriaBuilder,
-        private readonly FilterBuilder $filterBuilder,
-        private readonly FilterGroupBuilder $filterGroupBuilder,
-        private readonly LoggerInterface $logger
+        ResourceConnection $resourceConnection,
+        SearchCriteriaBuilder $searchCriteriaBuilder,
+        FilterBuilder $filterBuilder,
+        FilterGroupBuilder $filterGroupBuilder,
+        LoggerInterface $logger
     ) {
+        $this->resourceConnection = $resourceConnection;
+        $this->searchCriteriaBuilder = $searchCriteriaBuilder;
+        $this->filterBuilder = $filterBuilder;
+        $this->filterGroupBuilder = $filterGroupBuilder;
+        $this->logger = $logger;
     }
 
     public function beforeGetList(

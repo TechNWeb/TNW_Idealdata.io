@@ -12,15 +12,33 @@ class CustomerRepositoryPlugin
 {
 
     /**
+     * @var ModuleManager
+     */
+    protected $moduleManager;
+
+    /**
+     * @var ObjectManagerInterface
+     */
+    protected $objectManager;
+
+    /**
+     * @var LoggerInterface
+     */
+    protected $logger;
+
+    /**
      * @param ModuleManager $moduleManager
      * @param ObjectManagerInterface $objectManager
      * @param LoggerInterface $logger
      */
     public function __construct(
-        protected ModuleManager $moduleManager,
-        protected ObjectManagerInterface $objectManager,
-        protected LoggerInterface $logger
+        ModuleManager $moduleManager,
+        ObjectManagerInterface $objectManager,
+        LoggerInterface $logger
     ) {
+        $this->moduleManager = $moduleManager;
+        $this->objectManager = $objectManager;
+        $this->logger = $logger;
     }
 
     /**

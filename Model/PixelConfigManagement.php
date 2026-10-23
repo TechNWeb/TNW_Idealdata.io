@@ -29,14 +29,50 @@ use TNW\Idealdata\Block\Pixel\Loader;
  */
 class PixelConfigManagement implements PixelConfigManagementInterface
 {
+    /**
+     * @var WriterInterface
+     */
+    private $configWriter;
+
+    /**
+     * @var TypeListInterface
+     */
+    private $cacheTypeList;
+
+    /**
+     * @var PixelConfigResultInterfaceFactory
+     */
+    private $resultFactory;
+
+    /**
+     * @var ScopeConfigInterface
+     */
+    private $scopeConfig;
+
+    /**
+     * @var PixelConfigStateInterfaceFactory
+     */
+    private $stateFactory;
+
+    /**
+     * @var LoggerInterface
+     */
+    private $logger;
+
     public function __construct(
-        private readonly WriterInterface $configWriter,
-        private readonly TypeListInterface $cacheTypeList,
-        private readonly PixelConfigResultInterfaceFactory $resultFactory,
-        private readonly ScopeConfigInterface $scopeConfig,
-        private readonly PixelConfigStateInterfaceFactory $stateFactory,
-        private readonly LoggerInterface $logger
+        WriterInterface $configWriter,
+        TypeListInterface $cacheTypeList,
+        PixelConfigResultInterfaceFactory $resultFactory,
+        ScopeConfigInterface $scopeConfig,
+        PixelConfigStateInterfaceFactory $stateFactory,
+        LoggerInterface $logger
     ) {
+        $this->configWriter = $configWriter;
+        $this->cacheTypeList = $cacheTypeList;
+        $this->resultFactory = $resultFactory;
+        $this->scopeConfig = $scopeConfig;
+        $this->stateFactory = $stateFactory;
+        $this->logger = $logger;
     }
 
     public function save(

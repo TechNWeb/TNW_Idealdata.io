@@ -21,11 +21,29 @@ class FailedTransactionRepository implements FailedTransactionRepositoryInterfac
 {
     private const MAX_PAGE_SIZE = 500;
 
+    /**
+     * @var ResourceConnection
+     */
+    private $resourceConnection;
+
+    /**
+     * @var FailedTransactionSearchResultsInterfaceFactory
+     */
+    private $searchResultsFactory;
+
+    /**
+     * @var LoggerInterface
+     */
+    private $logger;
+
     public function __construct(
-        private readonly ResourceConnection $resourceConnection,
-        private readonly FailedTransactionSearchResultsInterfaceFactory $searchResultsFactory,
-        private readonly LoggerInterface $logger
+        ResourceConnection $resourceConnection,
+        FailedTransactionSearchResultsInterfaceFactory $searchResultsFactory,
+        LoggerInterface $logger
     ) {
+        $this->resourceConnection = $resourceConnection;
+        $this->searchResultsFactory = $searchResultsFactory;
+        $this->logger = $logger;
     }
 
     public function getList(
@@ -116,7 +134,9 @@ class FailedTransactionRepository implements FailedTransactionRepositoryInterfac
                 $quoteIds = array_unique(array_column($txnRows, 'quote_id'));
                 $customerIds = array_filter(
                     array_unique(array_column($txnRows, 'customer_id')),
-                    fn($id) => !empty($id)
+                    function ($id) {
+                        return !empty($id);
+                    }
                 );
 
                 // Batch-load quotes

@@ -23,7 +23,14 @@ connector: it exposes authenticated REST endpoints the connector calls, and host
   `getMockBuilder(...)->disableOriginalConstructor()`. No module-local `phpunit.xml`
   (relies on the host Magento's config).
 - **Versioning:** bump BOTH `etc/module.xml` `setup_version` and `composer.json`
-  `version` together on a shippable change (and the README install line). Current: **1.15**.
+  `version` together on a shippable change (and the README install line). Current: **1.16.1** (a 2.4.3-compat patch of the 1.16 line, tagged from
+  `v1.16` — 1.17.0 is a separate, newer line).
+- **PHP floor = 7.3 (Magento 2.4.3).** `composer.json` allows `magento/framework ^103.0.3`
+  (2.4.3 = framework 103.0.3; 2.4.6 = 103.0.6), and 2.4.3 runs PHP 7.3/7.4 only. Keep ALL
+  shipped PHP 7.3-safe: no constructor promotion / `readonly`, no typed properties (use
+  `@var` docblocks), no arrow functions (`fn`), no `str_contains`/`str_starts_with`, no
+  `match`, `?->`, enums, union/`mixed` types, attributes, or named args. 1.16.0 and earlier
+  required `^103.0.6` AND used PHP 8.1 syntax, so they could not install on 2.4.3.
 - Validate edits locally with `php -l` (all PHP) + a `DOMDocument` load per XML file.
   Storefront JS: `node --check` + the module's own dependency-free suite,
   `node Test/Js/cart-tracking.test.js` (Node `vm`; do NOT add a JS build chain).

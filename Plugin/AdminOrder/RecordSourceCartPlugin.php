@@ -29,10 +29,22 @@ use Psr\Log\LoggerInterface;
  */
 class RecordSourceCartPlugin
 {
+    /**
+     * @var ResourceConnection
+     */
+    private $resourceConnection;
+
+    /**
+     * @var LoggerInterface
+     */
+    private $logger;
+
     public function __construct(
-        private readonly ResourceConnection $resourceConnection,
-        private readonly LoggerInterface $logger
+        ResourceConnection $resourceConnection,
+        LoggerInterface $logger
     ) {
+        $this->resourceConnection = $resourceConnection;
+        $this->logger = $logger;
     }
 
     /**

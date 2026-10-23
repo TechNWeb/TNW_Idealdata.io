@@ -28,9 +28,15 @@ class Config
     /** Canonical platform code (systems.code) the pixel loader boots with. */
     public const PLATFORM = 'adobecommerce';
 
+    /**
+     * @var ScopeConfigInterface
+     */
+    private $scopeConfig;
+
     public function __construct(
-        private readonly ScopeConfigInterface $scopeConfig
+        ScopeConfigInterface $scopeConfig
     ) {
+        $this->scopeConfig = $scopeConfig;
     }
 
     /**

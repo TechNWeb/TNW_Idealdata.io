@@ -15,10 +15,22 @@ use Psr\Log\LoggerInterface;
  */
 class SetQuoteSourceObserver implements ObserverInterface
 {
+    /**
+     * @var State
+     */
+    private $appState;
+
+    /**
+     * @var LoggerInterface
+     */
+    private $logger;
+
     public function __construct(
-        private readonly State $appState,
-        private readonly LoggerInterface $logger
+        State $appState,
+        LoggerInterface $logger
     ) {
+        $this->appState = $appState;
+        $this->logger = $logger;
     }
 
     public function execute(Observer $observer): void

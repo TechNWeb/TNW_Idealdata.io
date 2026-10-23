@@ -33,7 +33,8 @@ class PixelConfigManagementTest extends TestCase
     /** @var LoggerInterface&\PHPUnit\Framework\MockObject\MockObject */
     private $logger;
 
-    private PixelConfigManagement $management;
+    /** @var PixelConfigManagement */
+    private $management;
 
     protected function setUp(): void
     {
@@ -47,13 +48,17 @@ class PixelConfigManagementTest extends TestCase
             ->disableOriginalConstructor()
             ->onlyMethods(['create'])
             ->getMock();
-        $resultFactory->method('create')->willReturnCallback(static fn () => new PixelConfigResult());
+        $resultFactory->method('create')->willReturnCallback(static function () {
+            return new PixelConfigResult();
+        });
 
         $stateFactory = $this->getMockBuilder(PixelConfigStateInterfaceFactory::class)
             ->disableOriginalConstructor()
             ->onlyMethods(['create'])
             ->getMock();
-        $stateFactory->method('create')->willReturnCallback(static fn () => new PixelConfigState());
+        $stateFactory->method('create')->willReturnCallback(static function () {
+            return new PixelConfigState();
+        });
 
         $this->management = new PixelConfigManagement(
             $this->configWriter,
@@ -161,7 +166,9 @@ class PixelConfigManagementTest extends TestCase
     {
         // A token IS already stored → empty-token-while-enabled preserves it.
         $this->scopeConfig->method('getValue')->willReturnCallback(
-            fn ($path) => $path === Loader::XML_PATH_TOKEN ? 'idpx_stored' : ''
+            function ($path) {
+                return $path === Loader::XML_PATH_TOKEN ? 'idpx_stored' : '';
+            }
         );
 
         $saved = [];
@@ -198,7 +205,9 @@ class PixelConfigManagementTest extends TestCase
     public function testGetReturnsLiveConfigWithTokenFingerprint(): void
     {
         $this->scopeConfig->method('isSetFlag')->willReturnCallback(
-            fn ($path) => $path === Loader::XML_PATH_ENABLED
+            function ($path) {
+                return $path === Loader::XML_PATH_ENABLED;
+            }
         );
         $this->scopeConfig->method('getValue')->willReturnCallback(function ($path) {
             switch ($path) {
